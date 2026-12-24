@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Rapidx Documentation</title>
+  <title>RapidX - Ride Booking and Food Delivery Flutter App With Laravel Admin Panel — Documentation</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -116,6 +116,7 @@
 
         <article class="page active" id="introduction">
           <h1 class="page-title">Introduction</h1>
+          <p class="page-desc"><strong>RapidX - Ride Booking and Food Delivery Flutter App With Laravel Admin Panel</strong></p>
           <p class="page-desc">A complete white-label taxi, food delivery, and parcel platform — for business owners and developers.</p>
           <img class="hero-shot" src="https://assets.rapidcodes.io/cab/description/images/hero-image.png" alt="Rapidx platform overview">
           <p><strong>Rapidx</strong> is built to help you launch an on-demand delivery business under your own brand. Use it for <strong>taxi / ride-hailing</strong>, <strong>food delivery</strong>, and <strong>parcel / courier</strong> — from one admin panel and three mobile apps.</p>
@@ -162,15 +163,20 @@
               <tr><td><strong>This documentation</strong></td><td><code>documentation</code></td><td>Setup and how-to guides for buyers</td></tr>
             </tbody>
           </table>
-          <h2>What you will set up yourself</h2>
-          <p>These are third-party accounts. They are not included in the purchase price and may have their own fees:</p>
+          <h2>Third-party services you set up yourself</h2>
+          <p>RapidX connects to these external services. You hold the accounts and the API keys:</p>
           <ul>
-            <li>Hosting (VPS or shared hosting that supports PHP 8.2)</li>
-            <li>Google Maps Platform (maps, places, directions)</li>
-            <li>Firebase (login, push notifications, live chat / tracking)</li>
-            <li>A payment gateway (Stripe, PayPal, Razorpay, and so on)</li>
-            <li>Optional: OpenAI or Gemini if you use AI Insights / Setup Wizard</li>
+            <li>Hosting (VPS or shared hosting that supports PHP 8.3)</li>
+            <li>Google Maps Platform (maps, places, directions) &mdash; charged per API call after the free tier</li>
+            <li>Firebase (login, push notifications, live chat / tracking) &mdash; free tier, then usage-based</li>
+            <li>A payment gateway (Stripe, PayPal, Razorpay, MyFatoorah, Paystack, bKash, and so on) &mdash; transaction fees per payment</li>
+            <li>SMS / OTP delivery (Twilio, 2Factor.in, Firebase Auth) &mdash; charged per message</li>
+            <li>Optional: an OpenAI, Gemini or Anthropic Claude API key if you use AI Insights, the AI Setup Wizard or menu import matching &mdash; charged per token by the provider</li>
           </ul>
+          <div class="hint warn">
+            <div class="hint-icon">⚠️</div>
+            <p><strong>You are responsible for these costs.</strong> Any subscription fees, usage charges, or transaction fees for the services above are billed to you directly by each provider and are <strong>not included in the item price</strong>. They are not collected, resold, or reimbursed by us. Enable only the providers you need, and set spending limits and billing alerts in each provider's own console.</p>
+          </div>
         </article>
 
         <article class="page" id="demo-accounts">
@@ -228,13 +234,13 @@
           <p class="page-desc">What you need on the server, and on the computer you use to build the apps.</p>
           <h2>Server (backend)</h2>
           <ul>
-            <li><strong>PHP 8.2+</strong> with extensions: bcmath, ctype, curl, fileinfo, json, mbstring, openssl, pdo, pdo_mysql, tokenizer, xml, zip, <strong>grpc</strong></li>
+            <li><strong>PHP 8.3+</strong> with extensions: bcmath, ctype, curl, fileinfo, json, mbstring, openssl, pdo, pdo_mysql, tokenizer, xml, zip, <strong>grpc</strong></li>
             <li>Recommended: gd, exif, protobuf</li>
             <li><strong>MySQL 8+</strong> or MariaDB 10.6+</li>
             <li><strong>Apache 2.4+</strong> or Nginx — document root must be the <code>public/</code> folder</li>
             <li><strong>HTTPS</strong> (required in production)</li>
             <li><strong>Composer 2</strong> if the package does not already include a <code>vendor</code> folder</li>
-            <li><strong>Node.js 18+</strong> only if you rebuild admin assets</li>
+            <li><strong>Node.js 20.19+</strong> (22 LTS recommended) and npm — to build the admin panel's CSS and JavaScript once during installation. If your host has no Node.js, this can run on your own computer instead (see Installation).</li>
           </ul>
           <div class="hint">
             <div class="hint-icon">ℹ️</div>
@@ -243,7 +249,7 @@
           <h2>Your computer (mobile apps)</h2>
           <ul>
             <li><strong>Flutter SDK 3.38.10</strong> (required — use this exact version for the rider, driver, and restaurant apps)</li>
-            <li><strong>Android:</strong> Android Studio, JDK 11+, min SDK 21</li>
+            <li><strong>Android:</strong> Android Studio, JDK 17+ (required by Android Gradle Plugin 8), Kotlin 2.2 and Gradle 8.13 (downloaded by the build); apps target min SDK 24 (restaurant) and 26 (rider, driver)</li>
             <li><strong>iOS:</strong> Mac with Xcode 13+, CocoaPods, macOS 11+</li>
           </ul>
           <div class="hint">
@@ -284,8 +290,17 @@
             </div>
             <div class="step">
               <div>
+                <h4>Build the admin assets</h4>
+                <p>The package ships the admin panel's CSS and JavaScript as source (in <code>resources/</code>), not as a prebuilt <code>public/build</code> folder. Build it once from the backend root:</p>
+                <pre><code>npm install
+npm run build</code></pre>
+                <p>This creates <code>public/build</code>; the web installer will not continue until it exists. <strong>No Node.js on your host?</strong> Run the same two commands on your own computer, inside the downloaded <code>cc-taxi-backend</code> folder, then upload the <code>public/build</code> folder it creates to <code>public/build</code> on the server.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div>
                 <h4>Open the web installer</h4>
-                <p>Visit <code>https://your-domain.com/install</code>. Confirm PHP 8.2+ and the listed extensions, then enter your app name, HTTPS URL (no trailing slash), and database details. Click <strong>Save and install</strong> and wait — do not close the tab.</p>
+                <p>Visit <code>https://your-domain.com/install</code>. Confirm PHP 8.3+ and the listed extensions, then enter your app name, HTTPS URL (no trailing slash), and database details. Click <strong>Save and install</strong> and wait — do not close the tab.</p>
               </div>
             </div>
             <div class="step">
@@ -302,6 +317,7 @@
           <h2>Install from the command line instead</h2>
           <p>If the web installer is not available, copy <code>.env.example</code> to <code>.env</code>, set <code>APP_URL</code> and <code>DB_*</code>, then:</p>
           <pre><code>php artisan key:generate
+npm install &amp;&amp; npm run build
 php artisan migrate --seed
 touch storage/installed</code></pre>
           <p>The last command hides <code>/install</code>, same as the wizard.</p>
@@ -378,6 +394,20 @@ sudo supervisorctl restart rapidx-worker:*</code></pre>
         <article class="page" id="how-to-update">
           <h1 class="page-title">How to update</h1>
           <p class="page-desc">Apply a new Rapidx version without losing your data.</p>
+
+          <h2>Which version am I running?</h2>
+          <p>The backend and all three apps ship together and share one release number. You can read it in four places:</p>
+          <table>
+            <thead><tr><th>Where</th><th>Shows</th></tr></thead>
+            <tbody>
+              <tr><td>Admin panel, bottom of the sidebar</td><td><code>v1.5.0</code></td></tr>
+              <tr><td><code>VERSION</code> at the root of the download</td><td><code>1.5.0</code></td></tr>
+              <tr><td><code>cc-taxi-backend/config/app.php</code> &rarr; <code>version</code></td><td><code>1.5.0</code> (override with <code>APP_VERSION</code> in <code>.env</code>)</td></tr>
+              <tr><td><code>pubspec.yaml</code> in each app</td><td><code>1.5.0+&lt;build&gt;</code></td></tr>
+            </tbody>
+          </table>
+          <p>Numbers follow <code>MAJOR.MINOR.PATCH</code>. A MINOR release adds features and needs <code>php artisan migrate</code>; a PATCH release is fixes only. Full release notes are in <code>CHANGELOG.md</code> at the root of the download.</p>
+
           <h2>Backend</h2>
           <ol>
             <li>Back up the database and the whole project folder.</li>
@@ -385,9 +415,12 @@ sudo supervisorctl restart rapidx-worker:*</code></pre>
             <li><strong>Keep</strong> your <code>.env</code>, <code>storage/</code> uploads, and any custom logo files.</li>
             <li>Run:
               <pre><code>composer install
+npm install
+npm run build
 php artisan migrate
 php artisan config:clear
 php artisan view:clear</code></pre>
+              <p><code>npm run build</code> rebuilds <code>public/build</code> from the new <code>resources/</code> files — the package does not include a prebuilt copy. Without Node.js on the server, build on your own computer and upload <code>public/build</code>.</p>
             </li>
             <li>Restart the queue worker if you use Supervisor.</li>
           </ol>
@@ -395,7 +428,7 @@ php artisan view:clear</code></pre>
           <ol>
             <li>Merge the new Flutter files into your copies (or re-apply your branding on the new source).</li>
             <li>Keep your <code>lib/data/config.dart</code> <code>baseUrl</code> and Firebase files.</li>
-            <li>Bump the version in <code>pubspec.yaml</code> and rebuild.</li>
+            <li>Take the new <code>version:</code> line from the new <code>pubspec.yaml</code> and raise the build number past whatever you last uploaded to the store, then rebuild.</li>
           </ol>
         </article>
 
@@ -495,7 +528,19 @@ php artisan view:clear</code></pre>
           <h1 class="page-title">SMS &amp; email</h1>
           <p class="page-desc">OTP and notifications need an SMS provider and an email server.</p>
           <h2>SMS</h2>
-          <p>Admin → <strong>SMS Settings</strong>. Choose Twilio or <a href="https://2factor.in/" target="_blank" rel="noopener">2Factor.in</a> (India). Saving a provider activates it.</p>
+          <p>Admin → <strong>SMS Settings</strong>. Choose Twilio or <a href="https://2factor.in/" target="_blank" rel="noopener">2Factor.in</a> (India). Saving a provider activates it for notifications (parcel updates, dispatch payment links, SOS alerts).</p>
+
+          <h2>Phone login: who sends the code</h2>
+          <p>The <strong>Phone login</strong> block at the top of the same page decides how a rider, driver or restaurant proves their phone number when they sign in. It is a separate choice from the notification provider above.</p>
+          <table>
+            <thead><tr><th>Option</th><th>How it works</th><th>Needs</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Firebase Phone Auth</strong> (default)</td><td>The app asks Firebase for the SMS and sends the resulting ID token to your server, which checks it.</td><td>Firebase set up in all three apps; Phone sign-in enabled in the Firebase console.</td></tr>
+              <tr><td><strong>Twilio</strong></td><td>Your server generates a 6-digit code, sends it as a plain SMS from your Twilio number, and checks what the user types.</td><td>Account SID, Auth token and From number saved on this page.</td></tr>
+              <tr><td><strong>2Factor.in</strong></td><td>Your server generates the code and delivers it through 2Factor’s OTP endpoint, so no transactional DLT template is needed for login.</td><td>API key saved on this page. Optionally an <em>OTP template name</em>; blank uses your account’s default OTP template.</td></tr>
+            </tbody>
+          </table>
+          <p>With Twilio or 2Factor.in the apps never call Firebase Auth for login — useful where Firebase phone auth is unavailable or its SMS costs are higher than a local gateway. Codes expire after 10 minutes, one code can be requested per number every 30 seconds, and the <code>send-phone-otp</code> endpoint is limited to 5 requests per minute per IP. The apps read the active choice from <code>/api/config</code> on start, so switching takes effect without an app update.</p>
           <h2>Email</h2>
           <p>Configure SMTP in your <code>.env</code> (or mail settings) so password resets, receipts, and subscription reminders can send. Test with a real inbox after you save.</p>
         </article>
@@ -511,7 +556,7 @@ php artisan view:clear</code></pre>
             <li><strong>Partners</strong> — restaurant health</li>
             <li><strong>Expansion</strong> — suggested cities to open next</li>
           </ul>
-          <p>Add OpenAI or Gemini keys under <strong>Settings → AI Setup</strong> if you want AI-written briefings. Without keys, template summaries are used where available. The core taxi/food platform works without AI.</p>
+          <p>Add an OpenAI, Gemini or Anthropic Claude key under <strong>Settings → Integrations → AI assistant</strong> if you want AI-written briefings. Keys are saved per provider and only sent to that provider. Each AI feature can be switched off, a monthly spending cap (US$) pauses AI once estimated spend reaches it, and every call is listed with its tokens and estimated cost. Without a key, template summaries are used where available. The core taxi/food platform works without AI.</p>
         </article>
 
         <article class="page" id="setup-wizard">
@@ -739,6 +784,9 @@ service cloud.firestore {
 &lt;string&gt;YOUR_IOS_API_KEY&lt;/string&gt;</code></pre>
           <h2>Backend</h2>
           <p>Set <code>GOOGLE_MAPS_KEY</code> in <code>.env</code> and also in Admin → System Settings so the server can geocode and price trips.</p>
+          <h2>Live driver map</h2>
+          <p>Admin → <strong>Live map</strong> (top of the sidebar) shows every driver's last reported position, colour-coded <em>free</em>, <em>on trip</em> or <em>offline</em>, with search and filters. Click a driver in the list or on the map for their vehicle, rating, last update and a link to their profile. The page refreshes every 8 seconds while it is open.</p>
+          <p>It uses the <strong>Maps JavaScript API</strong> with the web key from System Settings (falling back to the backend key). If your key has HTTP-referrer restrictions, add your admin domain to the allowed list or the map will show <em>RefererNotAllowedMapError</em>; the driver list still works without a map.</p>
         </article>
 
         <article class="page" id="build-release">
@@ -789,7 +837,7 @@ flutter build ios --release</code></pre>
           <h1 class="page-title">FAQs</h1>
           <p class="page-desc">Short answers to the questions buyers ask most.</p>
           <h2>Do I need a developer?</h2>
-          <p>You can install the backend from the browser if your host supports PHP 8.2 and you can point the domain at <code>public/</code>. Building store-ready Android/iOS apps usually needs Flutter (or a developer) for Firebase, Maps keys, icons, and store listing.</p>
+          <p>You can install the backend from the browser if your host supports PHP 8.3 and you can point the domain at <code>public/</code>. Building store-ready Android/iOS apps usually needs Flutter (or a developer) for Firebase, Maps keys, icons, and store listing.</p>
           <h2>Can I run only taxi, or only food?</h2>
           <p>Yes. Configure the services you need in admin. You can hide or ignore the parts you are not launching yet.</p>
           <h2>How do I add another language?</h2>
